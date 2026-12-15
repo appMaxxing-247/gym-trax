@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
-  KeyboardAvoidingView,
+  Keyboard,
   Platform,
   Pressable,
   ScrollView,
@@ -9,6 +9,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
   type TextInputProps,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -23,25 +24,49 @@ export const colors = {
   white: '#FFFFFF',
 };
 
-/** Scrolling form page with a fixed footer for the main action. */
-export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+function useKeyboardVisible(): boolean {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === 'ios';
+    const show = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () => setVisible(true));
+    const hide = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setVisible(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return visible;
+}
+
+/**
+ * Scrolling form page with a fixed footer for the main action. The footer hides while the
+ * keyboard is up, so the field being typed in stays visible above the keyboard.
+ */
+export function FormScreen({ children, footer, scrollRef }: {
+  children: ReactNode;
+  footer?: ReactNode;
+  scrollRef?: Ref<ScrollViewInstance>;
+}) {
+  const keyboard = useKeyboardVisible();
   // Left and right safe-area edges too: some phones (e.g. iPhone Duo) put system UI at the side.
+  // iOS: the scroll view makes room for the keyboard itself (automaticallyAdjustKeyboardInsets).
   return (
-    <SafeAreaView edges={['left', 'right']} style={styles.flex}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardShouldPersistTaps="handled"
-        >
-          {children}
-        </ScrollView>
-        {footer && (
-          <SafeAreaView edges={['bottom']} style={styles.footer}>
-            {footer}
-          </SafeAreaView>
+  <SafeAreaView edges={['left', 'right']} style={styles.flex}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.scroll}
+        contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+      >
+        {children}
+      </ScrollView>
+      {footer && !keyboard && (
+        <SafeAreaView edges={['bottom']} style={styles.footer}>
+          {footer}
+        </SafeAreaView>
         )}
-      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

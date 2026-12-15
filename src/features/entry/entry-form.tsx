@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { Button, Chips, ErrorText, Field, FormScreen, TextField, colors } from '@/components/form';
 import { RatingPicker } from '@/components/rating';
@@ -41,6 +41,9 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState<'draft' | 'final' | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Where each section sits in the scroll view, to bring the first problem into view.
+  const positions = useRef<{ top: number; events: number; event: Record<string, number> }>({ top: 0, events: 0, event: {} });
 
   useEffect(() => {
     let cancelled = false;
@@ -73,6 +76,14 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
     const problems = entryErrors(draft, status === 'final');
     if (Object.keys(problems).length > 0) {
       setShowErrors(true);
+      const firstEvent = events.find((ev) => problems[`event:${ev.code}`]);
+      const p = positions.current;
+      const y = problems.rating || problems.coach
+        ? p.top
+        : firstEvent
+          ? p.events + (p.event[firstEvent.code] ?? 0)
+          : null;
+      if (y !== null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
       setSaveError(status === 'final' ? 'Fill in the highlighted items to submit, or save a draft.' : 'Fix the highlighted items.');
       return;
     }
@@ -89,6 +100,7 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
 
   return (
     <FormScreen
+      scrollRef={scrollRef}
       footer={
         <View style={styles.footer}>
           {saveError ? <ErrorText>{saveError}</ErrorText> : null}
@@ -114,6 +126,7 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
         <Text style={styles.hint}>{PARTICIPATION_LABELS.absent}: no colors for this practice.</Text>
       ) : (
         <>
+          <View onLayout={(e) => (positions.current.top = e.nativeEvent.layout.y)} />
           <Field label="Today's effort" error={shown.rating}>
             <RatingPicker label="Today's effort" value={draft.rating} onChange={(rating) => update({ rating })} />
           </Field>
@@ -127,7 +140,7 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
           </Field>
 
           {events.length > 0 && (
-            <View style={styles.events}>
+            <View style={styles.events} onLayout={(e) => (positions.current.events = e.nativeEvent.layout.y)}>
               <Text style={styles.sectionTitle}>Events (optional)</Text>
               <Text style={styles.hint}>Tap a color for each event worked today. Tap it again to clear.</Text>
               {events.map((ev) => {
@@ -135,7 +148,11 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
                 const rated = value?.rating != null;
                 const error = shown[`event:${ev.code}`];
                 return (
-                  <View key={ev.code} style={styles.event}>
+                  <View
+                    key={ev.code}
+                    style={styles.event}
+                    onLayout={(e) => (positions.current.event[ev.code] = e.nativeEvent.layout.y)}
+                  >
                     <Text style={styles.eventName}>{ev.name}</Text>
                     <RatingPicker
                       size="small"
