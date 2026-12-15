@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(23);
+select plan(24);
 
 insert into auth.users (id) values ('11111111-1111-1111-1111-111111111111');
 insert into family (id) values ('00000000-0000-0000-0000-0000000000fa');
@@ -59,9 +59,11 @@ select throws_ok($$insert into athlete (family_id, first_name, birth_year, disci
   '23503', null, 'The level must exist in the program');
 select results_eq($$select code from program where available and 'MAG' = any (disciplines) order by sort_order$$,
   $$values ('USAG_DP'::text)$$, 'Club Gymnastics is a placeholder, hidden from MAG picklists');
+select results_eq($$select code from program_level where program_code = 'CLUB' order by sort_order$$,
+  $$values ('bronze'::text), ('silver'), ('gold'), ('platinum')$$, 'Club Gymnastics has its four levels in order');
 select throws_ok($$insert into athlete (family_id, first_name, birth_year, discipline, program_code, level_code)
-  values ('00000000-0000-0000-0000-0000000000fa', 'Max', 2016, 'MAG', 'CLUB', '1')$$,
-  '23503', null, 'Club Gymnastics has no levels yet, so it cannot be chosen');
+  values ('00000000-0000-0000-0000-0000000000fa', 'Max', 2016, 'MAG', 'CLUB', 'gold')$$,
+  '23514', null, 'Club Gymnastics cannot be chosen while unavailable');
 select throws_ok($$insert into athlete (family_id, first_name, birth_year, discipline)
   values ('00000000-0000-0000-0000-0000000000fa', '   ', 2016, 'MAG')$$,
   '23514', null, 'A first name is required');
