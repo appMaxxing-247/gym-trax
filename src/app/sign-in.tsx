@@ -74,7 +74,7 @@ export default function SignIn() {
         {noProviders && (
           <Text style={styles.body}>
             No sign-in method is set up on this device yet. Apple sign-in needs an iOS development
-            build; Google sign-in needs its client IDs in .env.local.
+            build; Google sign-in needs its client IDs in .env.
           </Text>
         )}
       </View>

@@ -9,7 +9,7 @@ const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
 
 if (!url || !key) {
   throw new Error(
-    'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_KEY. Copy .env.example to .env.local.',
+    'Missing EXPO_PUBLIC_SUPABASE_URL or EXPO_PUBLIC_SUPABASE_KEY. They live in .env; restart with npx expo start --clear.',
   );
 }
 

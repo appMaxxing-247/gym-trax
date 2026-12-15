@@ -84,7 +84,7 @@ npm test                 # unit tests for src/domain (Node's test runner)
 npx expo lint            # set EXPO_OFFLINE=1 where api.expo.dev is blocked
 npm run test:db          # migrations + pgTAP tests on a throwaway local Postgres (no Docker)
 npx supabase test db     # same tests on the full local Supabase stack (needs Docker)
-npx expo start           # dev server; needs .env.local (copy .env.example)
+npx expo start           # dev server; reads public settings from .env
 ```
 
 `supabase/config.jsonc` is the Supabase CLI's config: ask before changing it.

@@ -15,7 +15,7 @@ export type SignInResult = 'signed_in' | 'cancelled';
 const googleWebClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 const googleIosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
 
-/** Google sign-in works once its client IDs are configured (see .env.example). */
+/** Google sign-in works once its client IDs are configured (see .env). */
 export const isGoogleConfigured =
   Platform.OS !== 'web' && !!googleWebClientId && (Platform.OS !== 'ios' || !!googleIosClientId);
 
