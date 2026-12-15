@@ -1,10 +1,13 @@
 import { Stack } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Button, StyleSheet, Text, View } from 'react-native';
 
 import { RATINGS } from '@/domain/rating';
+import { signOut } from '@/lib/auth';
+import { useSession } from '@/lib/use-session';
 
 // Placeholder Home until onboarding and the entry list land (build plan steps 4 and 5).
 export default function Home() {
+  const { session } = useSession();
   return (
     <View style={styles.container}>
       <Stack.Screen options={{ title: 'Gym Trax' }} />
@@ -19,6 +22,8 @@ export default function Home() {
         ))}
       </View>
       <Text style={styles.caption}>Blue is the best practice, red the hardest.</Text>
+      <Text style={styles.caption}>Signed in{session?.user.email ? ` as ${session.user.email}` : ''}</Text>
+      <Button title="Sign out" onPress={() => signOut()} />
     </View>
   );
 }

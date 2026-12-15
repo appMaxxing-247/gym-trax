@@ -52,6 +52,19 @@ Rules enforced in the database, not the app:
 When the schema changes: add a new migration (never edit an applied one), update
 `src/lib/database.types.ts` (or regenerate with `npm run db:types`), and add pgTAP tests.
 
+## Sign-in
+
+- Supabase Auth with native ID tokens: `src/lib/auth.ts` gets an Apple or Google ID token on the
+  device and passes it to `supabase.auth.signInWithIdToken`. Apple uses a nonce (SHA-256 hash to
+  Apple, raw value to Supabase) and asks for email only.
+- Apple shows on iOS only. Google shows once `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (and on iOS
+  `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`) are set; `app.config.ts` adds the Google config plugin
+  from the iOS client ID.
+- Routes are gated in `src/app/_layout.tsx` with `Stack.Protected`. The sign-in screen asks the
+  user to confirm they're a parent or guardian, 18+ (COPPA mitigation in the build plan).
+- These modules need a development build (`eas build --profile development`), not Expo Go.
+- Bundle ID: `com.appmaxxing.gymtrax` (iOS and Android). Public build env lives in `eas.json`.
+
 ## Commands
 
 ```bash
