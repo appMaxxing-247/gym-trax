@@ -9,7 +9,10 @@ and the "Gym Trax v1 build plan" (Claude Doc). Expo rules for this repo are in @
 ## v1 decisions (settled Dec 15)
 
 - **One overall rating per practice, from one coach**, picked from the athlete's coach list.
-  Per-event ratings, notes and clips are v2 or premium. Don't add event tables in v1.
+  It is required to submit (unless absent).
+- **WAG event colors (added Dec 15 for the alpha)**: optional colors for Vault, Bars, Beam, Floor
+  and Conditioning, each with its own coach (defaults to the overall coach) and note
+  (`event_type`, `event_rating`). MAG events and clips stay out of v1.
 - **Four colors, blue best**: stored as integers 4 (blue), 3 (green), 2 (yellow), 1 (red).
   Never store colors. Labels and hex values live in `src/domain/rating.ts`.
 - **Parent owns the account**; each athlete is a profile under the family. Athlete logins at 13+
@@ -47,6 +50,8 @@ Rules enforced in the database, not the app:
 - A `final` entry is editable for 24 hours (`private.entry_edit_window()`), can't go back to draft.
 - One entry per athlete, date and slot (`slot_id` null = unscheduled; one of those per day).
 - Deleting the owner's auth user deletes the family and everything under it.
+- Event colors follow their entry: same lock, WAG athletes only (`private.guard_event_rating`),
+  deleted with the entry. Save an entry and its events together with `rpc('save_practice_entry')`.
 - Entry ids can be generated on the phone (`expo-crypto` `randomUUID`) for the offline outbox.
 
 New tables and functions need explicit `grant`s to `authenticated` in their migration: don't
@@ -78,6 +83,17 @@ When the schema changes: add a new migration (never edit an applied one), update
   in the device's IANA time zone. Pickers are plain JS (`TimeStepper`) to avoid native modules.
 - Pure rules live in `src/domain/` with no React Native imports, tested by `npm test`
   (`node --test`, files in `tests/`). Import with the `.ts` extension there.
+
+## Practice logging (build steps 5-6)
+
+- Home (`src/app/index.tsx`): countdown to the next practice, a log button once today's practice
+  has started (open until midnight), the practice list with color filters and sort; ＋ logs an
+  extra (unscheduled) practice. Reloads on focus.
+- `entry/new` (modal) works out which practice it is for with `practiceFor` (Today or Yesterday);
+  if that practice already has an entry it edits it instead. `entry/[id]` is the read view,
+  `entry/[id]/edit` the edit modal while the entry is editable (draft, or 24 h after submit).
+- One form for both: `src/features/entry/entry-form.tsx`; rules in `src/domain/entry.ts`,
+  list filters in `src/domain/history.ts`, queries in `src/data/entries.ts`.
 
 ## Layout on devices
 

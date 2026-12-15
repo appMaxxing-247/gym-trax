@@ -70,7 +70,7 @@ export function Field({ label, hint, error, children }: {
   );
 }
 
-export function TextField({ label, hint, error, ...input }: TextInputProps & {
+export function TextField({ label, hint, error, style, ...input }: TextInputProps & {
   label: string;
   hint?: string;
   error?: string | null;
@@ -79,9 +79,9 @@ export function TextField({ label, hint, error, ...input }: TextInputProps & {
     <Field label={label} hint={hint} error={error}>
       <TextInput
         placeholderTextColor={colors.muted}
-        style={[styles.input, error ? styles.inputError : null]}
         accessibilityLabel={label}
         {...input}
+        style={[styles.input, error ? styles.inputError : null, style]}
       />
     </Field>
   );

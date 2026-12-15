@@ -28,6 +28,34 @@ export type Database = {
         Update: never;
         Relationships: [];
       };
+      event_type: {
+        Row: {
+          code: string;
+          name: string;
+          short_name: string;
+          disciplines: Database['public']['Enums']['discipline'][];
+          sort_order: number;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      event_rating: {
+        Row: {
+          id: string;
+          family_id: string;
+          athlete_id: string;
+          entry_id: string;
+          event_code: string;
+          /** 4 blue (best) .. 1 red */
+          rating: number;
+          coach_id: string | null;
+          notes: string | null;
+        } & Timestamps;
+        Insert: never; // write through rpc('save_practice_entry')
+        Update: never;
+        Relationships: [];
+      };
       family: {
         Row: { id: string; created_at: string };
         Insert: never;
@@ -153,6 +181,25 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       create_family: { Args: Record<PropertyKey, never>; Returns: string };
+      save_practice_entry: {
+        Args: {
+          p_id: string;
+          p_family_id: string;
+          p_athlete_id: string;
+          /** 'YYYY-MM-DD' */
+          p_practice_date: string;
+          p_slot_id: string | null;
+          p_participation: Database['public']['Enums']['participation'];
+          p_sentiment: Database['public']['Enums']['sentiment'] | null;
+          p_rating: number | null;
+          p_coach_id: string | null;
+          p_notes: string | null;
+          p_status: Database['public']['Enums']['entry_status'];
+          /** [{ event_code, rating, coach_id, notes }] */
+          p_events: Json;
+        };
+        Returns: string;
+      };
       create_athlete_profile: {
         Args: {
           p_family_id: string;
