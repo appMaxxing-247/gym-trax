@@ -7,7 +7,7 @@ See `CLAUDE.md` for the v1 decisions, data model and access rules.
 
 1. `npm install`
 2. Create a Supabase project, then link it and push the schema:
-   `npx supabase login && npx supabase link --project-ref <ref> && npx supabase db push`
+   `npx supabase login && npx supabase link --project-ref <ref> && npx supabase db push --remote`
 3. `cp .env.example .env.local` and fill in the project URL and publishable key.
 4. `npx expo start`
 
