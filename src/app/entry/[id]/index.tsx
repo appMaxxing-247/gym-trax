@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ErrorText, colors } from '@/components/form';
+import { ErrorText, colors, readable } from '@/components/form';
 import { RatingDot } from '@/components/rating';
 import { loadSchedule } from '@/data/athletes';
 import { isEditable, loadCoaches, loadEntry, loadEventTypes, type Coach, type Entry, type EventType } from '@/data/entries';
@@ -147,7 +147,7 @@ function statusLine(e: Entry): string {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
-  content: { padding: 20, gap: 20 },
+  content: { ...readable, padding: 20, gap: 20 },
   flex: { flex: 1 },
   block: { gap: 8 },
   card: { gap: 10, padding: 14, borderRadius: 12, backgroundColor: colors.surface },

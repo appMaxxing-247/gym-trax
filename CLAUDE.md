@@ -95,12 +95,31 @@ When the schema changes: add a new migration (never edit an applied one), update
 - One form for both: `src/features/entry/entry-form.tsx`; rules in `src/domain/entry.ts`,
   list filters in `src/domain/history.ts`, queries in `src/data/entries.ts`.
 
-## Layout on devices
+## Layout on devices (iPhone Duo from the start)
 
-The main test phone is an iPhone Duo, which puts system UI (time, Wi-Fi) down the right side.
-Every screen must respect all safe-area edges, left and right included: wrap screens in
-`SafeAreaView` (or use `FormScreen`), and give scrolling screens
-`contentInsetAdjustmentBehavior="automatic"` for the see-through iOS 26 header.
+The main test phone is an iPhone Duo: an outer display (closed) and an inner display (open like
+a book), with the status bar and camera down one side. Apple's guidance
+(developer.apple.com/iphone-duo) boils down to these rules for this app:
+- **Safe areas on every edge, handled per side.** Insets are often asymmetric (status bar on the
+  right only). Wrap screens in `SafeAreaView` with `left`/`right` edges (or use `FormScreen`);
+  never assume left inset = right inset. Scrolling screens get
+  `contentInsetAdjustmentBehavior="automatic"` (see-through iOS 26 header).
+- **Size can change at any time** (fold/unfold, rotate, Split View). Lay out with flexbox from the
+  space you're given. Never read the screen size (`Dimensions.get('screen')`), never cache a size
+  at module load, never branch on device model, `Platform.isPad`, idiom or orientation. If a
+  layout truly needs the width, use `useWindowDimensions()` or `onLayout`, which update live.
+- **Wide windows**: the inner display is regular width and height, like a small iPad. Content is a
+  centered column at most `READABLE_WIDTH` (640) wide: spread `readable` from
+  `src/components/form.tsx` into scroll content styles and fixed footers.
+- **Every orientation** (`orientation: "default"`): the inner display ignores orientation locks
+  anyway, and people prop the Duo up like a tent. Screens must scroll when short.
+- Prefer native navigation (Expo Router stacks, native headers, sheets, alerts): they adapt to
+  vertical toolbars and the Duo's shapes. Custom bars sit inside the safe area.
+- Test in Xcode 27.1+'s **iPhone Duo simulator** (open, close, rotate, fold controls):
+  `npx eas-cli@latest build --profile simulator --platform ios`, then drag the app onto the
+  simulator. Builds use EAS's latest image (`ios.image: "latest"`) to get the iOS 27.1+ SDK,
+  which Apple says is required for apps to be fully optimized for iPhone Duo.
+- App Store: from April 2027 every submission needs iPhone Duo screenshots.
 
 ## Releases and over-the-air updates
 

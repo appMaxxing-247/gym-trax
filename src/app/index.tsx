@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, ErrorText, colors } from '@/components/form';
+import { Button, ErrorText, colors, readable } from '@/components/form';
 import { RatingDot } from '@/components/rating';
 import { loadSchedule } from '@/data/athletes';
 import { loadCoaches, loadEntries, type Coach, type Entry } from '@/data/entries';
@@ -256,7 +256,7 @@ function EntryRow({ entry, coach, slot }: { entry: Entry; coach: string | null; 
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
-  content: { padding: 20, gap: 12 },
+  content: { ...readable, padding: 20, gap: 12 },
   loading: { marginTop: 40 },
   headerIcon: { fontSize: 22, color: colors.primary, paddingHorizontal: 4 },
   plus: { fontSize: 26, fontWeight: '600' },

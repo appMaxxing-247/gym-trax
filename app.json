@@ -2,8 +2,8 @@
   "expo": {
     "name": "Gym Trax",
     "slug": "gym-trax",
-    "version": "1.0.0",
-    "orientation": "portrait",
+    "version": "1.0.1",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "gymtrax",
     "userInterfaceStyle": "automatic",

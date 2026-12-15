@@ -39,6 +39,13 @@ function useKeyboardVisible(): boolean {
 }
 
 /**
+ * Widest a column of content gets. Wide windows (the iPhone Duo's inner display, landscape,
+ * iPad) center the column instead of stretching forms and buttons edge to edge.
+ */
+export const READABLE_WIDTH = 640;
+export const readable = { width: '100%', maxWidth: READABLE_WIDTH, alignSelf: 'center' } as const;
+
+/**
  * Scrolling form page with a fixed footer for the main action. The footer hides while the
  * keyboard is up, so the field being typed in stays visible above the keyboard.
  */
@@ -64,7 +71,7 @@ export function FormScreen({ children, footer, scrollRef }: {
       </ScrollView>
       {footer && !keyboard && (
         <SafeAreaView edges={['bottom']} style={styles.footer}>
-          {footer}
+          <View style={readable}>{footer}</View>
         </SafeAreaView>
       )}
     </SafeAreaView>
@@ -183,7 +190,7 @@ export function ErrorText({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, backgroundColor: colors.white },
-  scroll: { padding: 20, gap: 20 },
+  scroll: { ...readable, padding: 20, gap: 20 },
   footer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.white },
   intro: { gap: 6 },
   title: { fontSize: 24, fontWeight: '700', color: colors.text },

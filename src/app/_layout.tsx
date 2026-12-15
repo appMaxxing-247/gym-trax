@@ -1,8 +1,8 @@
 import { Stack } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button, colors } from '@/components/form';
+import { Button, colors, readable } from '@/components/form';
 import { signOut } from '@/lib/auth';
 import { useSession } from '@/lib/use-session';
 import { FamilyProvider, useFamily } from '@/state/family';
@@ -47,16 +47,19 @@ function RootStack({ signedIn }: { signedIn: boolean }) {
 function LoadError({ message, onRetry }: { message: string | null; onRetry: () => void }) {
   return (
     <SafeAreaView style={styles.error}>
-      <Text style={styles.errorTitle}>Couldn&apos;t load your account</Text>
-      <Text style={styles.errorBody}>{message ?? 'Check your connection and try again.'}</Text>
-      <Button title="Try again" onPress={onRetry} />
-      <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
+      <View style={styles.column}>
+        <Text style={styles.errorTitle}>Couldn&apos;t load your account</Text>
+        <Text style={styles.errorBody}>{message ?? 'Check your connection and try again.'}</Text>
+        <Button title="Try again" onPress={onRetry} />
+        <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   error: { flex: 1, justifyContent: 'center', padding: 24, gap: 12, backgroundColor: colors.white },
+  column: { ...readable, gap: 12 },
   errorTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
   errorBody: { fontSize: 15, color: colors.muted },
 });
