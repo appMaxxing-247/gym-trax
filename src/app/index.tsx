@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Button, colors } from '@/components/form';
 import { loadSchedule } from '@/data/athletes';
@@ -26,7 +26,11 @@ export default function Home() {
   }, [athlete]);
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      contentInsetAdjustmentBehavior="automatic"
+    >
       <Stack.Screen options={{ title: athlete?.first_name ?? 'Gym Trax' }} />
       <Text style={styles.heading}>Practices</Text>
       {practices.map((p) => (
@@ -34,12 +38,13 @@ export default function Home() {
       ))}
       <Text style={styles.note}>The practice log and countdown come next.</Text>
       <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
-    </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, gap: 12, backgroundColor: colors.white },
+  screen: { flex: 1, backgroundColor: colors.white },
+  container: { padding: 24, gap: 12 },
   heading: { fontSize: 20, fontWeight: '700', color: colors.text },
   item: { fontSize: 16, color: colors.text },
   note: { fontSize: 14, color: colors.muted, marginVertical: 12 },

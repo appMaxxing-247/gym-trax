@@ -27,7 +27,11 @@ export const colors = {
 export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
       {footer && (
