@@ -79,6 +79,13 @@ When the schema changes: add a new migration (never edit an applied one), update
 - Pure rules live in `src/domain/` with no React Native imports, tested by `npm test`
   (`node --test`, files in `tests/`). Import with the `.ts` extension there.
 
+## Layout on devices
+
+The main test phone is an iPhone Duo, which puts system UI (time, Wi-Fi) down the right side.
+Every screen must respect all safe-area edges, left and right included: wrap screens in
+`SafeAreaView` (or use `FormScreen`), and give scrolling screens
+`contentInsetAdjustmentBehavior="automatic"` for the see-through iOS 26 header.
+
 ## Commands
 
 ```bash

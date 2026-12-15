@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, colors } from '@/components/form';
 import { loadSchedule } from '@/data/athletes';
@@ -26,19 +27,21 @@ export default function Home() {
   }, [athlete]);
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.container}
-      contentInsetAdjustmentBehavior="automatic"
-    >
-      <Stack.Screen options={{ title: athlete?.first_name ?? 'Gym Trax' }} />
-      <Text style={styles.heading}>Practices</Text>
-      {practices.map((p) => (
-        <Text key={p} style={styles.item}>{p}</Text>
-      ))}
-      <Text style={styles.note}>The practice log and countdown come next.</Text>
-      <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
-    </ScrollView>
+    <SafeAreaView edges={['left', 'right']} style={styles.screen}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.container}
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <Stack.Screen options={{ title: athlete?.first_name ?? 'Gym Trax' }} />
+        <Text style={styles.heading}>Practices</Text>
+        {practices.map((p) => (
+          <Text key={p} style={styles.item}>{p}</Text>
+        ))}
+        <Text style={styles.note}>The practice log and countdown come next.</Text>
+        <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 

@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, colors } from '@/components/form';
 import { signOut } from '@/lib/auth';
@@ -42,12 +43,12 @@ function RootStack({ signedIn }: { signedIn: boolean }) {
 
 function LoadError({ message, onRetry }: { message: string | null; onRetry: () => void }) {
   return (
-    <View style={styles.error}>
+    <SafeAreaView style={styles.error}>
       <Text style={styles.errorTitle}>Couldn&apos;t load your account</Text>
       <Text style={styles.errorBody}>{message ?? 'Check your connection and try again.'}</Text>
       <Button title="Try again" onPress={onRetry} />
       <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
-    </View>
+    </SafeAreaView>
   );
 }
 

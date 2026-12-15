@@ -25,21 +25,24 @@ export const colors = {
 
 /** Scrolling form page with a fixed footer for the main action. */
 export function FormScreen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  // Left and right safe-area edges too: some phones (e.g. iPhone Duo) put system UI at the side.
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView
-        contentContainerStyle={styles.scroll}
-        contentInsetAdjustmentBehavior="automatic"
-        keyboardShouldPersistTaps="handled"
-      >
-        {children}
-      </ScrollView>
-      {footer && (
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
-          {footer}
-        </SafeAreaView>
-      )}
-    </KeyboardAvoidingView>
+    <SafeAreaView edges={['left', 'right']} style={styles.flex}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={styles.scroll}
+          contentInsetAdjustmentBehavior="automatic"
+          keyboardShouldPersistTaps="handled"
+        >
+          {children}
+        </ScrollView>
+        {footer && (
+          <SafeAreaView edges={['bottom']} style={styles.footer}>
+            {footer}
+          </SafeAreaView>
+        )}
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
