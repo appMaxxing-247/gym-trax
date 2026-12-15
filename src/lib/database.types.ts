@@ -153,6 +153,22 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       create_family: { Args: Record<PropertyKey, never>; Returns: string };
+      create_athlete_profile: {
+        Args: {
+          p_family_id: string;
+          p_first_name: string;
+          p_birth_year: number;
+          p_discipline: Database['public']['Enums']['discipline'];
+          p_program_code: string | null;
+          p_level_code: string | null;
+          p_club_name: string | null;
+          p_club_city: string | null;
+          p_coach_names: string[];
+          /** [{ weekday, start_time: 'HH:MM', end_time: 'HH:MM', time_zone }] */
+          p_slots: Json;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       discipline: 'WAG' | 'MAG';

@@ -65,10 +65,22 @@ When the schema changes: add a new migration (never edit an applied one), update
 - These modules need a development build (`eas build --profile development`), not Expo Go.
 - Bundle ID: `com.appmaxxing.gymtrax` (iOS and Android). Public build env lives in `eas.json`.
 
+## Onboarding (build step 4)
+
+- After sign-in, `FamilyProvider` (`src/state/family.tsx`) calls `create_family()` and loads the
+  family's athletes. The root layout routes to `src/app/onboarding/` while there are none.
+- Three screens (athlete, coaches, schedule) fill a draft (`src/features/onboarding/draft.tsx`);
+  Finish saves it all with `rpc('create_athlete_profile')`, one transaction, RLS applies.
+- Times are minutes since midnight in the app (`src/domain/schedule.ts`), `HH:MM` in Postgres,
+  in the device's IANA time zone. Pickers are plain JS (`TimeStepper`) to avoid native modules.
+- Pure rules live in `src/domain/` with no React Native imports, tested by `npm test`
+  (`node --test`, files in `tests/`). Import with the `.ts` extension there.
+
 ## Commands
 
 ```bash
 npm run typecheck        # tsc
+npm test                 # unit tests for src/domain (Node's test runner)
 npx expo lint            # set EXPO_OFFLINE=1 where api.expo.dev is blocked
 npm run test:db          # migrations + pgTAP tests on a throwaway local Postgres (no Docker)
 npx supabase test db     # same tests on the full local Supabase stack (needs Docker)
