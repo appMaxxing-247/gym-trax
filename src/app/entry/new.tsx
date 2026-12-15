@@ -8,7 +8,8 @@ import { Button, Chips, ErrorText, colors } from '@/components/form';
 import { loadSchedule } from '@/data/athletes';
 import { entryToDraft, findEntryFor, isEditable, type Entry } from '@/data/entries';
 import { emptyEntry } from '@/domain/entry';
-import { practiceFor } from '@/domain/practice';
+import { laterToday, practiceFor } from '@/domain/practice';
+import { formatTime } from '@/domain/schedule';
 import { EntryForm } from '@/features/entry/entry-form';
 import { formatPracticeDate, slotLabel, timedSlots, type Slot } from '@/features/entry/format';
 import { errorMessage } from '@/lib/errors';
@@ -91,6 +92,7 @@ export default function NewEntry() {
   }
 
   const existing = found.entry;
+  const upcoming = day === 'today' && !target.occurrence ? laterToday(slots ?? [], now) : null;
   const heading = (
     <View style={styles.heading}>
       <Chips<Day>
@@ -106,6 +108,11 @@ export default function NewEntry() {
         {slotLabel(target.occurrence?.slot)}
         {existing ? ` · ${existing.status === 'draft' ? 'continuing your draft' : 'already submitted'}` : ''}
       </Text>
+      {upcoming && (
+        <Text style={styles.notice}>
+          {`Today's ${formatTime(upcoming.slot.start)} practice hasn't started yet, so this logs an extra practice. To log the ${formatTime(upcoming.slot.start)} practice, come back once it starts.`}
+        </Text>
+      )}
     </View>
   );
 
@@ -144,5 +151,6 @@ const styles = StyleSheet.create({
   heading: { gap: 6 },
   title: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 8 },
   subtitle: { fontSize: 15, color: colors.muted },
+  notice: { fontSize: 14, color: '#6B5400', backgroundColor: '#FFF4CC', padding: 12, borderRadius: 10, overflow: 'hidden', marginTop: 4 },
   headerButton: { fontSize: 17, color: colors.primary },
 });

@@ -81,3 +81,9 @@ export function parseLocalDate(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d);
 }
+
+/** Today's next practice that hasn't started yet, if any. */
+export function laterToday<T extends TimedSlot>(slots: readonly T[], now: Date): Occurrence<T> | null {
+  const today = localDate(now);
+  return occurrences(slots, now, 0).find((o) => localDate(o.start) === today && o.start > now) ?? null;
+}

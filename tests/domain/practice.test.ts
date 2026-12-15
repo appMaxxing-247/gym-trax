@@ -66,3 +66,11 @@ test('practiceFor yesterday picks that day\'s last practice', async () => {
   assert.equal(t.date, '2026-12-15');
   assert.equal(t.occurrence, null);
 });
+
+test('laterToday finds a practice that has not started yet', async () => {
+  const { laterToday } = await import('../../src/domain/practice.ts');
+  const slots = [{ weekday: 2, start: 15 * 60 + 30, end: 20 * 60 }]; // Tuesdays 3:30–8:00 PM
+  assert.equal(laterToday(slots, new Date(2026, 11, 15, 14, 27))?.slot.start, 15 * 60 + 30);
+  assert.equal(laterToday(slots, new Date(2026, 11, 15, 16, 0)), null);
+  assert.equal(laterToday(slots, new Date(2026, 11, 16, 14, 0)), null);
+});

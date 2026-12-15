@@ -102,6 +102,18 @@ Every screen must respect all safe-area edges, left and right included: wrap scr
 `SafeAreaView` (or use `FormScreen`), and give scrolling screens
 `contentInsetAdjustmentBehavior="automatic"` for the see-through iOS 26 header.
 
+## Releases and over-the-air updates
+
+- TestFlight: `npx eas-cli@latest build --profile production --platform ios`, then
+  `npx eas-cli@latest submit --platform ios`. Builds use EAS channels named after their profile.
+- JavaScript-only changes ship without a new build:
+  `npx eas-cli@latest update --channel production --message "..."`. Installed apps download the
+  update on launch and run it on the next launch.
+- `runtimeVersion` follows the app version (`policy: appVersion`). An update only reaches builds
+  with the same version, so **after any native change** (a new native package, a config plugin,
+  app.json native settings) bump `expo.version` in app.json and make a new build; never publish
+  native changes as an update.
+
 ## Commands
 
 ```bash
