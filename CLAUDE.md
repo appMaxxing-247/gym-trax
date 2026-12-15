@@ -23,7 +23,9 @@ and the "Gym Trax v1 build plan" (Claude Doc). Expo rules for this repo are in @
 
 - **WAG / MAG**: Women's / Men's Artistic Gymnastics (`discipline`).
 - **Program / level**: e.g. USA Gymnastics Development Program Level 1-10, Xcel Bronze-Sapphire.
-  Picklists live in `program` and `program_level`, seeded by migration.
+  Picklists live in `program` and `program_level`, seeded by migration. Show only programs with
+  `available = true`. **Club Gymnastics** (`CLUB`, the MAG equivalent of Xcel) is a placeholder:
+  out of scope for v1, unavailable and without levels until it launches.
 - **Practice slot**: a weekly scheduled practice (weekday 0 = Sunday, start/end, IANA time zone).
 - **Practice entry**: one per athlete per practice; `draft` until submitted, then `final`.
 

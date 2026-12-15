@@ -15,6 +15,8 @@ export type Database = {
           name: string;
           disciplines: Database['public']['Enums']['discipline'][];
           sort_order: number;
+          /** False = placeholder, hide from picklists. */
+          available: boolean;
         };
         Insert: never;
         Update: never;
