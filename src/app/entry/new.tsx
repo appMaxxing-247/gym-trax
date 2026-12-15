@@ -1,10 +1,11 @@
 import * as Crypto from 'expo-crypto';
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Chips, ErrorText, colors } from '@/components/form';
+import { CloseToolbar } from '@/components/header';
 import { loadSchedule } from '@/data/athletes';
 import { entryToDraft, findEntryFor, isEditable, type Entry } from '@/data/entries';
 import { emptyEntry } from '@/domain/entry';
@@ -60,16 +61,10 @@ export default function NewEntry() {
   }, [athlete, key]);
 
   const header = (
-    <Stack.Screen
-      options={{
-        title: 'Log practice',
-        headerLeft: () => (
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button">
-            <Text style={styles.headerButton}>Cancel</Text>
-          </Pressable>
-        ),
-      }}
-    />
+    <>
+      <Stack.Screen options={{ title: 'Log practice' }} />
+      <CloseToolbar onPress={() => router.back()} />
+    </>
   );
 
   if (!athlete || !familyId) return null;
@@ -152,5 +147,4 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '700', color: colors.text, marginTop: 8 },
   subtitle: { fontSize: 15, color: colors.muted },
   notice: { fontSize: 14, color: '#6B5400', backgroundColor: '#FFF4CC', padding: 12, borderRadius: 10, overflow: 'hidden', marginTop: 4 },
-  headerButton: { fontSize: 17, color: colors.primary },
 });

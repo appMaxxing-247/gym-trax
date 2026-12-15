@@ -97,29 +97,44 @@ When the schema changes: add a new migration (never edit an applied one), update
 
 ## Layout on devices (iPhone Duo from the start)
 
-The main test phone is an iPhone Duo: an outer display (closed) and an inner display (open like
-a book), with the status bar and camera down one side. Apple's guidance
-(developer.apple.com/iphone-duo) boils down to these rules for this app:
-- **Safe areas on every edge, handled per side.** Insets are often asymmetric (status bar on the
-  right only). Wrap screens in `SafeAreaView` with `left`/`right` edges (or use `FormScreen`);
+The main test phone is an iPhone Duo: an outer display (closed; wider and shorter than other
+iPhones) and an inner display (open like a book), with the status bar and camera down one side.
+Sources: Apple's HIG "Designing for iPhone Duo", the technology overview "Preparing your app for
+iPhone Duo" (and "Adjusting bar behavior on iPhone Duo"), and developer.apple.com/iphone-duo/prepare.
+Rules for this app:
+- **Safe areas on every edge, handled per side.** Bars on one edge make the content area
+  asymmetric. Wrap screens in `SafeAreaView` with `left`/`right` edges (or use `FormScreen`);
   never assume left inset = right inset. Scrolling screens get
   `contentInsetAdjustmentBehavior="automatic"` (see-through iOS 26 header).
+- **Header actions are native bar items**, never custom header views: `Stack.Toolbar`
+  (`placement="left"`/`"right"`) with `Stack.Toolbar.Button` / `Stack.Toolbar.Menu`, an SF Symbol
+  via `sf()` from `src/components/header.tsx`, and a title (it is the accessibility label and
+  Android's text). On the closed Duo, and the open Duo in landscape, iOS moves bars to the side;
+  custom or text-only items stay horizontal. Close/Back goes first (left: `CloseToolbar` on
+  modals), then the prominent action (`variant="prominent"`). Keep text-only buttons rare and
+  reserve the ellipsis symbol for overflow menus.
+- **Screens with a main action put it in the header** (the entry form's Submit / Save draft), not
+  in a custom bottom bar, so it stays reachable in every pose and with the keyboard up.
+  (`FormScreen`'s `footer` remains for onboarding; prefer the header for new screens.)
 - **Size can change at any time** (fold/unfold, rotate, Split View). Lay out with flexbox from the
   space you're given. Never read the screen size (`Dimensions.get('screen')`), never cache a size
   at module load, never branch on device model, `Platform.isPad`, idiom or orientation. If a
   layout truly needs the width, use `useWindowDimensions()` or `onLayout`, which update live.
-- **Wide windows**: the inner display is regular width and height, like a small iPad. Content is a
-  centered column at most `READABLE_WIDTH` (640) wide: spread `readable` from
-  `src/components/form.tsx` into scroll content styles and fixed footers.
-- **Every orientation** (`orientation: "default"`): the inner display ignores orientation locks
-  anyway, and people prop the Duo up like a tent. Screens must scroll when short.
-- Prefer native navigation (Expo Router stacks, native headers, sheets, alerts): they adapt to
-  vertical toolbars and the Duo's shapes. Custom bars sit inside the safe area.
-- Test in Xcode 27.1+'s **iPhone Duo simulator** (open, close, rotate, fold controls):
-  `npx eas-cli@latest build --profile simulator --platform ios`, then drag the app onto the
-  simulator. Builds use EAS's latest image (`ios.image: "latest"`) to get the iOS 27.1+ SDK,
-  which Apple says is required for apps to be fully optimized for iPhone Duo.
-- App Store: from April 2027 every submission needs iPhone Duo screenshots.
+- **Same app in every pose**: outer display = compact-width layout, inner = regular width. Keep the
+  same controls reachable, in the same relative places, with small adjustments rather than a new
+  layout per pose. Content is a centered column at most `READABLE_WIDTH` (640) wide: spread
+  `readable` from `src/components/form.tsx` into scroll content styles. Grids: even column counts
+  (they split cleanly across the fold).
+- **Every orientation** (`orientation: "default"`): people prop the Duo up like a tent. Screens
+  must scroll when short.
+- Alerts, sheets and context menus adapt on their own: use the native ones.
+- Test in Xcode 27.1+'s **iPhone Duo simulator** (open, close, rotate, fold) in every pose,
+  rotated each way, and in Split View on either side:
+  `npx eas-cli@latest build --profile simulator --platform ios`. Builds use EAS's latest image
+  (`ios.image: "latest"`): apps built with the iOS 27.1 SDK or later are optimized for iPhone Duo
+  (edge to edge, vertical bars); older SDKs leave the app boxed in.
+- App Store: Duo screenshots earn the "optimized for iPhone Duo" badge; Apple's Oct 5, 2026 news
+  post says submissions need Duo screenshots starting April 2027.
 
 ## Releases and over-the-air updates
 

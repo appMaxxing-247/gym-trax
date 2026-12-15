@@ -1,9 +1,10 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ErrorText, colors } from '@/components/form';
+import { CloseToolbar } from '@/components/header';
 import { loadSchedule } from '@/data/athletes';
 import { entryToDraft, isEditable, loadEntry, type Entry } from '@/data/entries';
 import { EntryForm } from '@/features/entry/entry-form';
@@ -34,16 +35,10 @@ export default function EditEntry() {
   }, [id]);
 
   const header = (
-    <Stack.Screen
-      options={{
-        title: 'Edit practice',
-        headerLeft: () => (
-          <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button">
-            <Text style={styles.headerButton}>Cancel</Text>
-          </Pressable>
-        ),
-      }}
-    />
+    <>
+      <Stack.Screen options={{ title: 'Edit practice' }} />
+      <CloseToolbar onPress={() => router.back()} />
+    </>
   );
 
   const entry = loaded?.entry;
@@ -96,5 +91,4 @@ const styles = StyleSheet.create({
   heading: { gap: 6 },
   title: { fontSize: 24, fontWeight: '700', color: colors.text },
   subtitle: { fontSize: 15, color: colors.muted },
-  headerButton: { fontSize: 17, color: colors.primary },
 });

@@ -1,9 +1,10 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ErrorText, colors, readable } from '@/components/form';
+import { sf } from '@/components/header';
 import { RatingDot } from '@/components/rating';
 import { loadSchedule } from '@/data/athletes';
 import { isEditable, loadCoaches, loadEntry, loadEventTypes, type Coach, type Entry, type EventType } from '@/data/entries';
@@ -50,18 +51,17 @@ export default function EntryView() {
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.screen}>
-      <Stack.Screen
-        options={{
-          title: 'Practice',
-          headerRight: editable
-            ? () => (
-                <Pressable onPress={() => router.push(`/entry/${id}/edit`)} hitSlop={12} accessibilityRole="button">
-                  <Text style={styles.headerButton}>Edit</Text>
-                </Pressable>
-              )
-            : undefined,
-        }}
-      />
+      <Stack.Screen options={{ title: 'Practice' }} />
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.Button
+          icon={sf('pencil')}
+          accessibilityLabel="Edit"
+          hidden={!editable}
+          onPress={() => router.push(`/entry/${id}/edit`)}
+        >
+          Edit
+        </Stack.Toolbar.Button>
+      </Stack.Toolbar>
       <ScrollView style={styles.screen} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
         {error ? <ErrorText>{error}</ErrorText> : null}
         {!loaded && !error ? <ActivityIndicator /> : null}
@@ -158,5 +158,4 @@ const styles = StyleSheet.create({
   body: { fontSize: 16, color: colors.text, lineHeight: 22 },
   strong: { fontWeight: '600' },
   muted: { fontSize: 14, color: colors.muted },
-  headerButton: { fontSize: 17, color: colors.primary, fontWeight: '600' },
 });

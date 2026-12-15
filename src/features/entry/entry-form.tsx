@@ -1,7 +1,9 @@
+import { Stack } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
-import { Button, Chips, ErrorText, Field, FormScreen, TextField, colors } from '@/components/form';
+import { Chips, ErrorText, Field, FormScreen, TextField, colors } from '@/components/form';
+import { sf } from '@/components/header';
 import { RatingPicker } from '@/components/rating';
 import { loadCoaches, loadEventTypes, saveEntry, type Coach, type EventType } from '@/data/entries';
 import type { Athlete } from '@/data/family';
@@ -19,7 +21,9 @@ const SENTIMENTS = (Object.keys(SENTIMENT_LABELS) as Sentiment[])
 
 /**
  * The practice entry sheet, for new entries and edits. Saves through `save_practice_entry`
- * (entry plus event colors in one transaction) and calls `onSaved` after.
+ * (entry plus event colors in one transaction) and calls `onSaved` after. Submit and Save draft
+ * are native header buttons (right); the screen supplies Close (left, `CloseToolbar`).
+ * Native bar items keep the actions reachable on every iPhone Duo pose, keyboard up or not.
  */
 export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, heading, initial, submitted, onSaved }: {
   athlete: Athlete;
@@ -84,7 +88,7 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
           ? p.events + (p.event[firstEvent.code] ?? 0)
           : null;
       if (y !== null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
-      setSaveError(status === 'final' ? 'Fill in the highlighted items to submit, or save a draft.' : 'Fix the highlighted items.');
+      setSaveError(null);
       return;
     }
     setSaving(status);
@@ -95,23 +99,39 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
     } catch (e) {
       setSaveError(errorMessage(e, 'Could not save this practice.'));
       setSaving(null);
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
     }
   }
 
   return (
-    <FormScreen
-      scrollRef={scrollRef}
-      footer={
-        <View style={styles.footer}>
-          {saveError ? <ErrorText>{saveError}</ErrorText> : null}
-          <Button title={submitted ? 'Save changes' : 'Submit'} onPress={() => save('final')} busy={saving === 'final'} disabled={!!saving} />
-          {!submitted && (
-            <Button title="Save draft" variant="secondary" onPress={() => save('draft')} busy={saving === 'draft'} disabled={!!saving} />
-          )}
-        </View>
-      }
-    >
+    <FormScreen scrollRef={scrollRef}>
+      <Stack.Toolbar placement="right">
+        {!submitted && (
+          <Stack.Toolbar.Button
+            icon={sf('tray.and.arrow.down')}
+            accessibilityLabel="Save draft"
+            disabled={!!saving}
+            onPress={() => save('draft')}
+          >
+            Save draft
+          </Stack.Toolbar.Button>
+        )}
+        <Stack.Toolbar.Button
+          icon={sf('checkmark')}
+          variant="prominent"
+          accessibilityLabel={submitted ? 'Save changes' : 'Submit'}
+          disabled={!!saving}
+          onPress={() => save('final')}
+        >
+          {submitted ? 'Save' : 'Submit'}
+        </Stack.Toolbar.Button>
+      </Stack.Toolbar>
       {heading}
+      {saving ? <Text style={styles.hint}>Saving…</Text> : null}
+      {saveError ? <ErrorText>{saveError}</ErrorText> : null}
+      {showErrors && Object.keys(errors).length > 0 ? (
+        <ErrorText>Fill in the highlighted items to submit, or save a draft.</ErrorText>
+      ) : null}
       {loadError ? <ErrorText>{loadError}</ErrorText> : null}
 
       <Field label="Participation">
@@ -210,7 +230,6 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
 }
 
 const styles = StyleSheet.create({
-  footer: { gap: 10 },
   hint: { fontSize: 13, color: colors.muted },
   events: { gap: 12 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: colors.text },

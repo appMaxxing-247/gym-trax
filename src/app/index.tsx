@@ -1,9 +1,10 @@
 import { router, Stack, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, ErrorText, colors, readable } from '@/components/form';
+import { sf } from '@/components/header';
 import { RatingDot } from '@/components/rating';
 import { loadSchedule } from '@/data/athletes';
 import { loadCoaches, loadEntries, type Coach, type Entry } from '@/data/entries';
@@ -63,34 +64,25 @@ export default function Home() {
     setRefreshing(false);
   }
 
-  function openMenu() {
-    Alert.alert('Gym Trax', undefined, [
-      { text: 'Sign out', style: 'destructive', onPress: () => signOut() },
-      { text: 'Cancel', style: 'cancel' },
-    ]);
-  }
-
   const coachName = (id: string | null) => data?.coaches.find((c) => c.id === id)?.display_name ?? null;
   const counts = data ? colorCounts(data.entries) : null;
   const shown = data ? filterEntries(data.entries, filter, order) : [];
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.screen}>
-      <Stack.Screen
-        options={{
-          title: athlete?.first_name ?? 'Gym Trax',
-          headerLeft: () => (
-            <Pressable onPress={openMenu} hitSlop={12} accessibilityRole="button" accessibilityLabel="Menu">
-              <Text style={styles.headerIcon}>☰</Text>
-            </Pressable>
-          ),
-          headerRight: () => (
-            <Pressable onPress={() => router.push('/entry/new')} hitSlop={12} accessibilityRole="button" accessibilityLabel="Log a practice">
-              <Text style={[styles.headerIcon, styles.plus]}>＋</Text>
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Screen options={{ title: athlete?.first_name ?? 'Gym Trax' }} />
+      <Stack.Toolbar placement="left">
+        <Stack.Toolbar.Menu icon={sf('person.crop.circle')} accessibilityLabel="Account">
+          <Stack.Toolbar.MenuAction icon={sf('rectangle.portrait.and.arrow.right')} destructive onPress={() => signOut()}>
+            Sign out
+          </Stack.Toolbar.MenuAction>
+        </Stack.Toolbar.Menu>
+      </Stack.Toolbar>
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.Button icon={sf('plus')} accessibilityLabel="Log practice" onPress={() => router.push('/entry/new')}>
+          Log practice
+        </Stack.Toolbar.Button>
+      </Stack.Toolbar>
       <ScrollView
         style={styles.screen}
         contentContainerStyle={styles.content}
@@ -258,8 +250,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   content: { ...readable, padding: 20, gap: 12 },
   loading: { marginTop: 40 },
-  headerIcon: { fontSize: 22, color: colors.primary, paddingHorizontal: 4 },
-  plus: { fontSize: 26, fontWeight: '600' },
   card: { gap: 10, padding: 16, borderRadius: 14, backgroundColor: colors.surface, marginBottom: 8 },
   cardTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
   done: { fontSize: 16, color: '#2E9E4F', fontWeight: '600' },
