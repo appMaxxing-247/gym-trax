@@ -41,3 +41,8 @@ example
 # generated native folders
 /ios
 /android
+
+# Supabase local state
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env

@@ -1,0 +1,68 @@
+# Gym Trax
+
+A practice log for competitive artistic gymnasts. After practice, one coach gives the athlete
+one overall rating on the athlete's phone; the family sees the history.
+
+Sources: the PRD "Gym Trax: Artistic Gymnastics Practice Tracker (updated Dec 15)" (Google Drive)
+and the "Gym Trax v1 build plan" (Claude Doc). Expo rules for this repo are in @AGENTS.md.
+
+## v1 decisions (settled Dec 15)
+
+- **One overall rating per practice, from one coach**, picked from the athlete's coach list.
+  Per-event ratings, notes and clips are v2 or premium. Don't add event tables in v1.
+- **Four colors, blue best**: stored as integers 4 (blue), 3 (green), 2 (yellow), 1 (red).
+  Never store colors. Labels and hex values live in `src/domain/rating.ts`.
+- **Parent owns the account**; each athlete is a profile under the family. Athlete logins at 13+
+  arrive in v1.1 as `family_member` rows with role `athlete`.
+- Coaches are typed names (`coach` table), not accounts, in v1.
+- Collect birth year only (no full date of birth), no photos, no injury detail. "Injured" is a
+  sentiment value only.
+- No locked "premium" tabs in v1 UI (App Review risk).
+
+## Glossary
+
+- **WAG / MAG**: Women's / Men's Artistic Gymnastics (`discipline`).
+- **Program / level**: e.g. USA Gymnastics Development Program Level 1-10, Xcel Bronze-Sapphire.
+  Picklists live in `program` and `program_level`, seeded by migration.
+- **Practice slot**: a weekly scheduled practice (weekday 0 = Sunday, start/end, IANA time zone).
+- **Practice entry**: one per athlete per practice; `draft` until submitted, then `final`.
+
+## Data model (supabase/migrations)
+
+`family` → `family_member` (user, role owner/guardian/athlete) and `athlete` → `coach`,
+`practice_slot`, `practice_entry`. Every child row carries `family_id`, and composite foreign keys
+keep it consistent: an entry's coach and slot must belong to the same athlete, and the athlete to
+the same family.
+
+Rules enforced in the database, not the app:
+- **Access (RLS)**: members read their family's rows; owners and guardians write profiles, coaches
+  and schedules; any member can write entries (as themselves); owners and guardians delete entries.
+  Signed-out users see nothing. Helpers: `private.is_family_member`, `private.can_manage_family`.
+- Families are created only through `rpc('create_family')` (idempotent, returns the family id).
+  Clients can't insert `family` or `family_member` rows.
+- A `final` entry needs participation, and unless absent, a rating and coach. Absent = no rating.
+- A `final` entry is editable for 24 hours (`private.entry_edit_window()`), can't go back to draft.
+- One entry per athlete, date and slot (`slot_id` null = unscheduled; one of those per day).
+- Deleting the owner's auth user deletes the family and everything under it.
+- Entry ids can be generated on the phone (`expo-crypto` `randomUUID`) for the offline outbox.
+
+When the schema changes: add a new migration (never edit an applied one), update
+`src/lib/database.types.ts` (or regenerate with `npm run db:types`), and add pgTAP tests.
+
+## Commands
+
+```bash
+npm run typecheck        # tsc
+npx expo lint            # set EXPO_OFFLINE=1 where api.expo.dev is blocked
+npm run test:db          # migrations + pgTAP tests on a throwaway local Postgres (no Docker)
+npx supabase test db     # same tests on the full local Supabase stack (needs Docker)
+npx expo start           # dev server; needs .env.local (copy .env.example)
+```
+
+`supabase/config.jsonc` is the Supabase CLI's config: ask before changing it.
+
+## Layout
+
+- `src/app/` routes (Expo Router) only; `src/domain/` app rules and labels; `src/lib/` clients.
+- `supabase/migrations/` schema; `supabase/tests/database/` pgTAP tests;
+  `scripts/db-test/` the no-Docker test runner and its stand-in for Supabase's `auth` schema.

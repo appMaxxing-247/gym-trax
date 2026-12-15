@@ -1,0 +1,177 @@
+// Types for the Supabase schema in supabase/migrations.
+// Hand-written to match `supabase gen types` output; once the local stack runs,
+// replace this file with `npm run db:types`.
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+
+type Timestamps = { created_at: string; updated_at: string };
+
+export type Database = {
+  public: {
+    Tables: {
+      program: {
+        Row: {
+          code: string;
+          name: string;
+          disciplines: Database['public']['Enums']['discipline'][];
+          sort_order: number;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      program_level: {
+        Row: { program_code: string; code: string; name: string; sort_order: number };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      family: {
+        Row: { id: string; created_at: string };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      family_member: {
+        Row: {
+          family_id: string;
+          user_id: string;
+          role: Database['public']['Enums']['family_role'];
+          created_at: string;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      athlete: {
+        Row: {
+          id: string;
+          family_id: string;
+          first_name: string;
+          birth_year: number;
+          discipline: Database['public']['Enums']['discipline'];
+          program_code: string | null;
+          level_code: string | null;
+          club_name: string | null;
+          club_city: string | null;
+        } & Timestamps;
+        Insert: {
+          id?: string;
+          family_id: string;
+          first_name: string;
+          birth_year: number;
+          discipline: Database['public']['Enums']['discipline'];
+          program_code?: string | null;
+          level_code?: string | null;
+          club_name?: string | null;
+          club_city?: string | null;
+        };
+        Update: Partial<Database['public']['Tables']['athlete']['Insert']>;
+        Relationships: [];
+      };
+      coach: {
+        Row: {
+          id: string;
+          family_id: string;
+          athlete_id: string;
+          display_name: string;
+          active: boolean;
+        } & Timestamps;
+        Insert: {
+          id?: string;
+          family_id: string;
+          athlete_id: string;
+          display_name: string;
+          active?: boolean;
+        };
+        Update: Partial<Database['public']['Tables']['coach']['Insert']>;
+        Relationships: [];
+      };
+      practice_slot: {
+        Row: {
+          id: string;
+          family_id: string;
+          athlete_id: string;
+          /** 0 = Sunday, as Date#getDay */
+          weekday: number;
+          /** 'HH:MM:SS' */
+          start_time: string;
+          end_time: string;
+          /** IANA name, e.g. 'America/Los_Angeles' */
+          time_zone: string;
+        } & Timestamps;
+        Insert: {
+          id?: string;
+          family_id: string;
+          athlete_id: string;
+          weekday: number;
+          start_time: string;
+          end_time: string;
+          time_zone: string;
+        };
+        Update: Partial<Database['public']['Tables']['practice_slot']['Insert']>;
+        Relationships: [];
+      };
+      practice_entry: {
+        Row: {
+          id: string;
+          family_id: string;
+          athlete_id: string;
+          /** 'YYYY-MM-DD' */
+          practice_date: string;
+          slot_id: string | null;
+          participation: Database['public']['Enums']['participation'] | null;
+          sentiment: Database['public']['Enums']['sentiment'] | null;
+          /** 4 blue (best), 3 green, 2 yellow, 1 red. See src/domain/rating.ts */
+          rating: number | null;
+          coach_id: string | null;
+          notes: string | null;
+          status: Database['public']['Enums']['entry_status'];
+          created_by: string | null;
+          finalized_at: string | null;
+        } & Timestamps;
+        Insert: {
+          /** Generate on the phone so offline saves sync idempotently. */
+          id?: string;
+          family_id: string;
+          athlete_id: string;
+          practice_date: string;
+          slot_id?: string | null;
+          participation?: Database['public']['Enums']['participation'] | null;
+          sentiment?: Database['public']['Enums']['sentiment'] | null;
+          rating?: number | null;
+          coach_id?: string | null;
+          notes?: string | null;
+          status?: Database['public']['Enums']['entry_status'];
+        };
+        Update: Partial<Database['public']['Tables']['practice_entry']['Insert']>;
+        Relationships: [];
+      };
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      create_family: { Args: Record<PropertyKey, never>; Returns: string };
+    };
+    Enums: {
+      discipline: 'WAG' | 'MAG';
+      family_role: 'owner' | 'guardian' | 'athlete';
+      participation: 'full' | 'limited' | 'absent';
+      sentiment:
+        | 'maximum_effort'
+        | 'focused'
+        | 'supportive'
+        | 'unfocused'
+        | 'disruptive'
+        | 'injured'
+        | 'not_applicable';
+      entry_status: 'draft' | 'final';
+    };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+type PublicSchema = Database['public'];
+export type Tables<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Row'];
+export type TablesInsert<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Insert'];
+export type TablesUpdate<T extends keyof PublicSchema['Tables']> = PublicSchema['Tables'][T]['Update'];
+export type Enums<T extends keyof PublicSchema['Enums']> = PublicSchema['Enums'][T];
