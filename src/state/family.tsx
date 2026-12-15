@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { ensureFamily, loadAthletes, type Athlete } from '@/data/family';
+import { errorMessage } from '@/lib/errors';
 
 type FamilyState = {
   status: 'idle' | 'loading' | 'ready' | 'error';
@@ -38,7 +39,7 @@ export function FamilyProvider({ userId, children }: { userId: string | null; ch
         setStatus('ready');
       } catch (e) {
         if (cancelled) return;
-        setError(e instanceof Error ? e.message : 'Could not load your family.');
+        setError(errorMessage(e, 'Could not load your family.'));
         setStatus('error');
       }
     })();

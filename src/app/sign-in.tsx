@@ -11,6 +11,7 @@ import {
   signInWithGoogle,
   type SignInResult,
 } from '@/lib/auth';
+import { errorMessage } from '@/lib/errors';
 
 export default function SignIn() {
   const [appleAvailable, setAppleAvailable] = useState(false);
@@ -28,7 +29,7 @@ export default function SignIn() {
     try {
       await signIn(); // on success the layout switches to Home
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Sign-in failed. Please try again.');
+      setError(errorMessage(e, 'Sign-in failed. Please try again.'));
     } finally {
       setBusy(false);
     }

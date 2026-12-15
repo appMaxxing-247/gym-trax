@@ -49,6 +49,9 @@ Rules enforced in the database, not the app:
 - Deleting the owner's auth user deletes the family and everything under it.
 - Entry ids can be generated on the phone (`expo-crypto` `randomUUID`) for the offline outbox.
 
+New tables and functions need explicit `grant`s to `authenticated` in their migration: don't
+rely on Supabase's default grants (projects can turn them off; the test runner has none).
+
 When the schema changes: add a new migration (never edit an applied one), update
 `src/lib/database.types.ts` (or regenerate with `npm run db:types`), and add pgTAP tests.
 

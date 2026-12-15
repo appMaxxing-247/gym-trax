@@ -16,6 +16,7 @@ import {
 import { createAthleteProfile, deviceTimeZone } from '@/data/athletes';
 import { useOnboardingDraft } from '@/features/onboarding/draft';
 import { useFamily } from '@/state/family';
+import { errorMessage } from '@/lib/errors';
 
 const DEFAULT_START = 16 * 60; // 4:00 PM
 const DEFAULT_END = 19 * 60; // 7:00 PM
@@ -71,7 +72,7 @@ export default function ScheduleStep() {
       });
       await family.refresh(); // the root layout then moves on to Home
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : 'Saving failed. Check your connection and try again.');
+      setSaveError(errorMessage(e, 'Saving failed. Check your connection and try again.'));
       setSaving(false);
     }
   }
