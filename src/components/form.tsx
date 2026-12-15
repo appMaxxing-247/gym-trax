@@ -51,7 +51,7 @@ export function FormScreen({ children, footer, scrollRef }: {
   // Left and right safe-area edges too: some phones (e.g. iPhone Duo) put system UI at the side.
   // iOS: the scroll view makes room for the keyboard itself (automaticallyAdjustKeyboardInsets).
   return (
-  <SafeAreaView edges={['left', 'right']} style={styles.flex}>
+    <SafeAreaView edges={['left', 'right']} style={styles.flex}>
       <ScrollView
         ref={scrollRef}
         contentContainerStyle={styles.scroll}
@@ -66,7 +66,7 @@ export function FormScreen({ children, footer, scrollRef }: {
         <SafeAreaView edges={['bottom']} style={styles.footer}>
           {footer}
         </SafeAreaView>
-        )}
+      )}
     </SafeAreaView>
   );
 }
