@@ -73,6 +73,9 @@ export default function Home() {
       <Stack.Screen options={{ title: athlete?.first_name ?? 'Gym Trax' }} />
       <Stack.Toolbar placement="left">
         <Stack.Toolbar.Menu icon={sf('person.crop.circle')} accessibilityLabel="Account">
+          <Stack.Toolbar.MenuAction icon={sf('slider.horizontal.3')} onPress={() => router.push('/settings')}>
+            Rating settings
+          </Stack.Toolbar.MenuAction>
           <Stack.Toolbar.MenuAction icon={sf('rectangle.portrait.and.arrow.right')} destructive onPress={() => signOut()}>
             Sign out
           </Stack.Toolbar.MenuAction>
@@ -139,6 +142,7 @@ export default function Home() {
           <EntryRow
             key={e.id}
             entry={e}
+            faces={athlete?.rating_style === 'faces'}
             coach={coachName(e.coach_id)}
             slot={data?.slots.find((s) => s.id === e.slot_id)}
           />
@@ -214,7 +218,12 @@ function FilterChip({ label, on, onPress, dot, accessibilityLabel }: {
   );
 }
 
-function EntryRow({ entry, coach, slot }: { entry: Entry; coach: string | null; slot: Slot | undefined }) {
+function EntryRow({ entry, coach, slot, faces }: {
+  entry: Entry;
+  coach: string | null;
+  slot: Slot | undefined;
+  faces: boolean;
+}) {
   const absent = entry.participation === 'absent';
   const sub = [entry.slot_id ? slotLabel(slot).replace(' practice', '') : 'Extra practice', !absent && coach]
     .filter(Boolean)
@@ -225,14 +234,25 @@ function EntryRow({ entry, coach, slot }: { entry: Entry; coach: string | null; 
       accessibilityRole="button"
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      {absent ? <Text style={styles.absent}>—</Text> : <RatingDot value={entry.rating} size={28} />}
+      {absent ? (
+        <Text style={styles.absent}>—</Text>
+      ) : entry.rating === null && entry.events.length > 0 ? (
+        // Events only: a small cluster of the event colors in the overall dot's place.
+        <View style={styles.cluster} accessibilityLabel="Event colors only">
+          {entry.events.slice(0, 6).map((r) => (
+            <RatingDot key={r.id} value={r.rating} size={11} />
+          ))}
+        </View>
+      ) : (
+        <RatingDot value={entry.rating} size={28} faces={faces} />
+      )}
       <View style={styles.rowText}>
         <Text style={styles.rowTitle}>
           {formatPracticeDate(entry.practice_date)}
           {absent ? '  ·  Absent' : ''}
         </Text>
         <Text style={styles.muted} numberOfLines={1}>{sub}</Text>
-        {entry.events.length > 0 && (
+        {entry.events.length > 0 && entry.rating !== null && (
           <View style={styles.eventDots}>
             {entry.events.map((r) => (
               <RatingDot key={r.id} value={r.rating} size={10} />
@@ -268,6 +288,7 @@ const styles = StyleSheet.create({
   absent: { width: 28, textAlign: 'center', fontSize: 20, color: colors.muted },
   rowText: { flex: 1, gap: 3 },
   rowTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+  cluster: { width: 28, flexDirection: 'row', flexWrap: 'wrap', gap: 3, justifyContent: 'center' },
   eventDots: { flexDirection: 'row', gap: 4, marginTop: 2 },
   badge: { fontSize: 12, fontWeight: '700', color: '#8A6D00', backgroundColor: '#FFF4CC', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, overflow: 'hidden' },
   chevron: { fontSize: 22, color: colors.muted },

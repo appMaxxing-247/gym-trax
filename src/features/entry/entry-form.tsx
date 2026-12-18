@@ -7,8 +7,16 @@ import { sf } from '@/components/header';
 import { RatingPicker } from '@/components/rating';
 import { loadCoaches, loadEventTypes, saveEntry, type Coach, type EventType } from '@/data/entries';
 import type { Athlete } from '@/data/family';
-import { entryErrors, setEventRating, type EntryDraft, type Participation, type Sentiment } from '@/domain/entry';
+import {
+  entryErrors,
+  setEventRating,
+  visibleEvents,
+  type EntryDraft,
+  type Participation,
+  type Sentiment,
+} from '@/domain/entry';
 import { PARTICIPATION_LABELS, SENTIMENT_LABELS } from '@/domain/labels';
+import { ratingSettings } from '@/data/athletes';
 import { errorMessage } from '@/lib/errors';
 
 const PARTICIPATION = (['full', 'limited', 'absent'] as const).map((value) => ({
@@ -63,7 +71,10 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
     };
   }, [athlete.id, athlete.discipline]);
 
-  const errors = entryErrors(draft, true);
+  const settings = ratingSettings(athlete);
+  const faces = athlete.rating_style === 'faces';
+  const shownEvents = visibleEvents(events, settings);
+  const errors = entryErrors(draft, true, settings);
   const shown = showErrors ? errors : {};
   const absent = draft.participation === 'absent';
   const coachChoices = coaches.map((c) => ({ value: c.id, label: c.display_name }));
@@ -77,7 +88,7 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
   }
 
   async function save(status: 'draft' | 'final') {
-    const problems = entryErrors(draft, status === 'final');
+    const problems = entryErrors(draft, status === 'final', settings);
     if (Object.keys(problems).length > 0) {
       setShowErrors(true);
       const firstEvent = events.find((ev) => problems[`event:${ev.code}`]);
@@ -86,7 +97,9 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
         ? p.top
         : firstEvent
           ? p.events + (p.event[firstEvent.code] ?? 0)
-          : null;
+          : problems.events
+            ? p.events
+            : null;
       if (y !== null) scrollRef.current?.scrollTo({ y: Math.max(0, y - 80), animated: true });
       setSaveError(null);
       return;
@@ -147,23 +160,36 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
       ) : (
         <>
           <View onLayout={(e) => (positions.current.top = e.nativeEvent.layout.y)} />
-          <Field label="Today's effort" error={shown.rating}>
-            <RatingPicker label="Today's effort" value={draft.rating} onChange={(rating) => update({ rating })} />
-          </Field>
+          {settings.showOverall && (
+            <Field label="Today's effort" error={shown.rating}>
+              <RatingPicker label="Today's effort" faces={faces} value={draft.rating} onChange={(rating) => update({ rating })} />
+            </Field>
+          )}
 
-          <Field label="Rated by" error={shown.coach} hint={coaches.length === 0 ? 'No coaches on this profile yet.' : undefined}>
-            <Chips<string>
-              options={coachChoices}
-              selected={draft.coachId ? [draft.coachId] : []}
-              onToggle={(coachId) => update({ coachId })}
+          <Field label="How did it go? (optional)">
+            <Chips<Sentiment>
+              options={SENTIMENTS}
+              selected={draft.sentiment ? [draft.sentiment] : []}
+              onToggle={(s) => update({ sentiment: draft.sentiment === s ? null : s })}
             />
           </Field>
 
-          {events.length > 0 && (
+          {settings.showOverall && (
+            <Field label="Rated by" error={shown.coach} hint={coaches.length === 0 ? 'No coaches on this profile yet.' : undefined}>
+              <Chips<string>
+                options={coachChoices}
+                selected={draft.coachId ? [draft.coachId] : []}
+                onToggle={(coachId) => update({ coachId })}
+              />
+            </Field>
+          )}
+
+          {shownEvents.length > 0 && (
             <View style={styles.events} onLayout={(e) => (positions.current.events = e.nativeEvent.layout.y)}>
-              <Text style={styles.sectionTitle}>Events (optional)</Text>
+              <Text style={styles.sectionTitle}>{settings.showOverall ? 'Events (optional)' : 'Events'}</Text>
               <Text style={styles.hint}>Tap a color for each event worked today. Tap it again to clear.</Text>
-              {events.map((ev) => {
+              {shown.events ? <ErrorText>{shown.events}</ErrorText> : null}
+              {shownEvents.map((ev) => {
                 const value = draft.events[ev.code];
                 const rated = value?.rating != null;
                 const error = shown[`event:${ev.code}`];
@@ -177,6 +203,7 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
                     <RatingPicker
                       size="small"
                       allowClear
+                      faces={faces}
                       label={ev.name}
                       value={value?.rating ?? null}
                       onChange={(rating) => setDraft((d) => setEventRating(d, ev.code, rating))}
@@ -204,14 +231,6 @@ export function EntryForm({ athlete, familyId, entryId, practiceDate, slotId, he
               })}
             </View>
           )}
-
-          <Field label="How did it go? (optional)">
-            <Chips<Sentiment>
-              options={SENTIMENTS}
-              selected={draft.sentiment ? [draft.sentiment] : []}
-              onToggle={(s) => update({ sentiment: draft.sentiment === s ? null : s })}
-            />
-          </Field>
         </>
       )}
 

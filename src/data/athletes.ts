@@ -1,5 +1,6 @@
 import type { Enums, Tables } from '@/lib/database.types';
 import { supabase } from '@/lib/supabase';
+import type { RatingSettings } from '@/domain/entry';
 import { toPgTime, type SlotDraft } from '@/domain/schedule';
 
 export type NewAthleteProfile = {
@@ -51,4 +52,27 @@ export async function loadSchedule(athleteId: string): Promise<Tables<'practice_
 /** The device's IANA time zone, e.g. "America/Los_Angeles". */
 export function deviceTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+}
+
+/**
+ * What this athlete's coaches rate. A missing column (an app update that reaches phones before
+ * its database migration) reads as the original behavior: overall and events, none hidden.
+ */
+export function ratingSettings(a: Tables<'athlete'>): RatingSettings {
+  return {
+    showOverall: a.show_overall !== false,
+    showEvents: a.show_events !== false,
+    hiddenEvents: a.hidden_events ?? [],
+  };
+}
+
+export type AthleteSettings = Pick<
+  Tables<'athlete'>,
+  'show_overall' | 'show_events' | 'hidden_events' | 'rating_style'
+>;
+
+/** Saves rating settings for one athlete (owners and guardians; RLS applies). */
+export async function updateAthleteSettings(athleteId: string, patch: Partial<AthleteSettings>) {
+  const { error } = await supabase.from('athlete').update(patch).eq('id', athleteId);
+  if (error) throw error;
 }

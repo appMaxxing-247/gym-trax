@@ -31,3 +31,12 @@ test('does not mutate the input', () => {
   filterEntries(list, 'all', 'oldest');
   assert.deepEqual(list, copy);
 });
+
+test('practices without an overall color count under their event colors', () => {
+  const eventsOnly = { ...e('2026-12-05', null), events: [{ rating: 4 }, { rating: 2 }, { rating: 4 }] };
+  const withOverall = { ...e('2026-12-06', 3), events: [{ rating: 1 }] };
+  const all = [eventsOnly, withOverall];
+  assert.deepEqual(filterEntries(all, 4, 'newest').map((x) => x.practice_date), ['2026-12-05']);
+  assert.deepEqual(filterEntries(all, 1, 'newest'), []);
+  assert.deepEqual(colorCounts(all), { 4: 1, 3: 1, 2: 1, 1: 0, absent: 0 });
+});

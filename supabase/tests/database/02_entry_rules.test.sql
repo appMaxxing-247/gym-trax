@@ -25,10 +25,12 @@ select throws_ok($$insert into practice_entry (family_id, athlete_id, practice_d
   '23514', null, 'Rating below 1 is rejected');
 
 -- Completeness -----------------------------------------------------------------
+-- Checked at commit (deferred), so force the check inside the statement.
 select throws_ok($$insert into practice_entry (family_id, athlete_id, practice_date, participation, coach_id, status)
   values ('00000000-0000-0000-0000-0000000000fa', '00000000-0000-0000-0000-0000000000a1', '2026-12-01', 'full',
-          '00000000-0000-0000-0000-0000000000ca', 'final')$$,
-  '23514', null, 'A submitted entry needs a rating');
+          '00000000-0000-0000-0000-0000000000ca', 'final');
+  set constraints all immediate$$,
+  '23514', null, 'A submitted entry needs an overall or event color');
 select throws_ok($$insert into practice_entry (family_id, athlete_id, practice_date, participation, rating, status)
   values ('00000000-0000-0000-0000-0000000000fa', '00000000-0000-0000-0000-0000000000a1', '2026-12-01', 'full', 3, 'final')$$,
   '23514', null, 'A submitted entry needs the rating coach');

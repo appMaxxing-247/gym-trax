@@ -66,16 +66,24 @@ export default function EntryView() {
         {error ? <ErrorText>{error}</ErrorText> : null}
         {!loaded && !error ? <ActivityIndicator /> : null}
         {loaded && !entry ? <ErrorText>This practice was not found.</ErrorText> : null}
-        {entry && loaded && <EntryDetails {...loaded} entry={entry} />}
+        {entry && loaded && (
+          <EntryDetails
+            {...loaded}
+            entry={entry}
+            faces={athletes.find((a) => a.id === entry.athlete_id)?.rating_style === 'faces'}
+          />
+        )}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-function EntryDetails({ entry, coaches, events, slot }: Loaded & { entry: Entry }) {
+function EntryDetails({ entry, coaches, events, slot, faces }: Loaded & { entry: Entry; faces: boolean }) {
   const coachName = (id: string | null) => coaches.find((c) => c.id === id)?.display_name ?? null;
   const absent = entry.participation === 'absent';
   const overall = entry.rating === null ? undefined : ratingFor(entry.rating);
+  // Coaches who rate events only leave the overall color empty: show the practice, not "no color".
+  const eventsOnly = entry.rating === null && entry.events.length > 0;
   const rated = events
     .map((ev) => ({ ev, r: entry.events.find((r) => r.event_code === ev.code) }))
     .filter((x) => x.r);
@@ -93,11 +101,17 @@ function EntryDetails({ entry, coaches, events, slot }: Loaded & { entry: Entry 
       ) : (
         <View style={styles.card}>
           <View style={styles.row}>
-            <RatingDot value={entry.rating} size={40} />
+            {!eventsOnly && <RatingDot value={entry.rating} size={40} faces={faces} />}
             <View style={styles.flex}>
-              <Text style={styles.big}>{overall ? overall.label : 'No color yet'}</Text>
+              <Text style={styles.big}>
+                {overall
+                  ? overall.label
+                  : eventsOnly && entry.participation
+                    ? PARTICIPATION_LABELS[entry.participation]
+                    : 'No color yet'}
+              </Text>
               <Text style={styles.muted}>
-                {[coachName(entry.coach_id) && `Rated by ${coachName(entry.coach_id)}`, entry.participation && PARTICIPATION_LABELS[entry.participation]]
+                {[coachName(entry.coach_id) && `Rated by ${coachName(entry.coach_id)}`, !eventsOnly && entry.participation && PARTICIPATION_LABELS[entry.participation]]
                   .filter(Boolean)
                   .join(' · ')}
               </Text>
@@ -115,7 +129,7 @@ function EntryDetails({ entry, coaches, events, slot }: Loaded & { entry: Entry 
           {rated.map(({ ev, r }) => (
             <View key={ev.code} style={styles.card}>
               <View style={styles.row}>
-                <RatingDot value={r!.rating} size={24} />
+                <RatingDot value={r!.rating} size={24} faces={faces} />
                 <Text style={[styles.body, styles.flex, styles.strong]}>{ev.name}</Text>
                 <Text style={styles.muted}>{coachName(r!.coach_id) ?? ''}</Text>
               </View>

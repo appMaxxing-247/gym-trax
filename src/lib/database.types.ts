@@ -84,6 +84,12 @@ export type Database = {
           level_code: string | null;
           club_name: string | null;
           club_city: string | null;
+          /** What coaches rate for this athlete: overall color, event colors, or both. */
+          show_overall: boolean;
+          show_events: boolean;
+          /** event_type codes this athlete's coaches don't rate (e.g. conditioning). */
+          hidden_events: string[];
+          rating_style: 'colors' | 'faces';
         } & Timestamps;
         Insert: {
           id?: string;
@@ -95,6 +101,10 @@ export type Database = {
           level_code?: string | null;
           club_name?: string | null;
           club_city?: string | null;
+          show_overall?: boolean;
+          show_events?: boolean;
+          hidden_events?: string[];
+          rating_style?: 'colors' | 'faces';
         };
         Update: Partial<Database['public']['Tables']['athlete']['Insert']>;
         Relationships: [];

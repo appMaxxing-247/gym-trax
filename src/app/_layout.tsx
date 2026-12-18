@@ -30,6 +30,7 @@ function RootStack({ signedIn }: { signedIn: boolean }) {
     <Stack screenOptions={{ headerTitleAlign: 'center' }}>
       <Stack.Protected guard={signedIn && onboarded}>
         <Stack.Screen name="index" />
+        <Stack.Screen name="settings" options={{ title: 'Settings', headerBackTitle: 'Back' }} />
         <Stack.Screen name="entry/new" options={{ presentation: 'modal' }} />
         <Stack.Screen name="entry/[id]/index" options={{ title: 'Practice', headerBackTitle: 'Back' }} />
         <Stack.Screen name="entry/[id]/edit" options={{ presentation: 'modal' }} />

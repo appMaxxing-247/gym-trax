@@ -9,7 +9,12 @@ and the "Gym Trax v1 build plan" (Claude Doc). Expo rules for this repo are in @
 ## v1 decisions (settled Dec 15)
 
 - **One overall rating per practice, from one coach**, picked from the athlete's coach list.
-  It is required to submit (unless absent).
+- **Rating settings per athlete (Dec 18, alpha feedback)**: coaches give the overall color, event
+  colors, or both (`athlete.show_overall`, `show_events`, at least one on); events can be hidden
+  (`hidden_events`, e.g. Conditioning rolled into the overall color); `rating_style` `colors` or
+  `faces` (smiley faces on the same colors, for younger athletes). Settings screen:
+  `src/app/settings.tsx`, from the account menu. Read them through `ratingSettings()` in
+  `src/data/athletes.ts`, which treats missing columns as the original behavior.
 - **WAG event colors (added Dec 15 for the alpha)**: optional colors for Vault, Bars, Beam, Floor
   and Conditioning, each with its own coach (defaults to the overall coach) and note
   (`event_type`, `event_rating`). MAG events and clips stay out of v1.
@@ -46,7 +51,10 @@ Rules enforced in the database, not the app:
   Signed-out users see nothing. Helpers: `private.is_family_member`, `private.can_manage_family`.
 - Families are created only through `rpc('create_family')` (idempotent, returns the family id).
   Clients can't insert `family` or `family_member` rows.
-- A `final` entry needs participation, and unless absent, a rating and coach. Absent = no rating.
+- A `final` entry needs participation, and unless absent, an overall color or at least one event
+  color (checked at commit by a deferred constraint trigger, so an entry and its events save in
+  one transaction; tests force it with `set constraints all immediate`). A submitted overall
+  color names its coach. Absent = no rating.
 - A `final` entry is editable for 24 hours (`private.entry_edit_window()`), can't go back to draft.
 - One entry per athlete, date and slot (`slot_id` null = unscheduled; one of those per day).
 - Deleting the owner's auth user deletes the family and everything under it.
