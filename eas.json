@@ -37,6 +37,10 @@
       "extends": "base",
       "autoIncrement": true,
       "channel": "production"
+    },
+    "production-local": {
+      "extends": "production",
+      "credentialsSource": "local"
     }
   },
   "submit": {
