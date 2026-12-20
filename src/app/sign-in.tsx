@@ -49,10 +49,10 @@ export default function SignIn() {
         </View>
 
         <View style={styles.confirm}>
-          <Switch value={isAdult} onValueChange={setIsAdult} accessibilityLabel="Parent or guardian confirmation" />
+          <Switch value={isAdult} onValueChange={setIsAdult} accessibilityLabel="Adult confirmation" />
           <Text style={styles.confirmText}>
-            I&apos;m a parent or guardian, 18 or older. Gym Trax accounts belong to an adult, with each
-            athlete as a profile.
+            I&apos;m 18 or older: a parent or guardian, or a coach. Gym Trax accounts belong to
+            adults, with each athlete as a profile under a parent&apos;s account.
           </Text>
         </View>
 

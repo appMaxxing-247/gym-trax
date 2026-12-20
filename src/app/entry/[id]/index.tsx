@@ -12,13 +12,15 @@ import { PARTICIPATION_LABELS, SENTIMENT_LABELS } from '@/domain/labels';
 import { ratingFor } from '@/domain/rating';
 import { formatPracticeDate, slotLabel, timedSlots, type Slot } from '@/features/entry/format';
 import { errorMessage } from '@/lib/errors';
-import { useFamily } from '@/state/family';
+import { useAllAthletes, useFamily } from '@/state/family';
 
 type Loaded = { entry: Entry | null; coaches: Coach[]; events: EventType[]; slot: Slot | null };
 
 export default function EntryView() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { athletes } = useFamily();
+  const { view } = useFamily();
+  // A family member, or a linked coach reading a report.
+  const athletes = useAllAthletes();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,7 +49,8 @@ export default function EntryView() {
   );
 
   const entry = loaded?.entry;
-  const editable = entry ? isEditable(entry) : false;
+  // Coaches change their colors from their own rating screen, not here.
+  const editable = view === 'family' && entry ? isEditable(entry) : false;
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.screen}>

@@ -8,6 +8,7 @@ import {
   statusCodes,
 } from '@react-native-google-signin/google-signin';
 
+import { unregisterPush } from './notifications';
 import { supabase } from './supabase';
 
 export type SignInResult = 'signed_in' | 'cancelled';
@@ -77,6 +78,7 @@ export async function signInWithGoogle(): Promise<SignInResult> {
 }
 
 export async function signOut(): Promise<void> {
+  await unregisterPush().catch(() => undefined);
   if (isGoogleConfigured) {
     await GoogleSignin.signOut().catch(() => undefined);
   }

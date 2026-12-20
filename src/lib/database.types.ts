@@ -116,6 +116,8 @@ export type Database = {
           athlete_id: string;
           display_name: string;
           active: boolean;
+          /** The coach's own account, once they accept an invite (v1.2). Set only by invite. */
+          user_id: string | null;
         } & Timestamps;
         Insert: {
           id?: string;
@@ -125,6 +127,34 @@ export type Database = {
           active?: boolean;
         };
         Update: Partial<Database['public']['Tables']['coach']['Insert']>;
+        Relationships: [];
+      };
+      coach_invite: {
+        Row: {
+          code: string;
+          family_id: string;
+          athlete_id: string;
+          coach_id: string;
+          created_by: string | null;
+          created_at: string;
+          expires_at: string;
+          accepted_by: string | null;
+          accepted_at: string | null;
+        };
+        Insert: never;
+        Update: never;
+        Relationships: [];
+      };
+      push_token: {
+        Row: {
+          token: string;
+          user_id: string;
+          platform: 'ios' | 'android' | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       practice_slot: {
@@ -191,6 +221,29 @@ export type Database = {
     Views: { [_ in never]: never };
     Functions: {
       create_family: { Args: Record<PropertyKey, never>; Returns: string };
+      create_coach_invite: { Args: { p_coach_id: string }; Returns: string };
+      accept_coach_invite: {
+        Args: { p_code: string };
+        Returns: { athlete_id: string; athlete_name: string; coach_name: string }[];
+      };
+      unlink_coach: { Args: { p_coach_id: string }; Returns: undefined };
+      register_push_token: { Args: { p_token: string; p_platform: string }; Returns: undefined };
+      coach_rate_practice: {
+        Args: {
+          p_athlete_id: string;
+          /** 'YYYY-MM-DD' */
+          p_practice_date: string;
+          p_slot_id: string | null;
+          p_new_entry_id: string | null;
+          p_participation: Database['public']['Enums']['participation'] | null;
+          p_sentiment: Database['public']['Enums']['sentiment'] | null;
+          p_rating: number | null;
+          p_notes: string | null;
+          /** This coach's colors: [{ event_code, rating, notes }] */
+          p_events: Json;
+        };
+        Returns: string;
+      };
       save_practice_entry: {
         Args: {
           p_id: string;

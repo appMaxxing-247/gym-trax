@@ -21,3 +21,16 @@ $$;
 
 create schema extensions;
 grant usage on schema extensions to anon, authenticated, service_role;
+
+-- pg_net stand-in: records push requests instead of sending them (tests read net.test_requests).
+create schema net;
+create table net.test_requests (id bigserial primary key, url text, body jsonb, headers jsonb);
+create function net.http_post(
+  url text,
+  body jsonb default '{}'::jsonb,
+  params jsonb default '{}'::jsonb,
+  headers jsonb default '{"Content-Type": "application/json"}'::jsonb,
+  timeout_milliseconds integer default 5000
+) returns bigint language sql as $$
+  insert into net.test_requests (url, body, headers) values (url, body, headers) returning id
+$$;

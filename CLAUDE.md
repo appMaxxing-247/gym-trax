@@ -22,7 +22,13 @@ and the "Gym Trax v1 build plan" (Claude Doc). Expo rules for this repo are in @
   Never store colors. Labels and hex values live in `src/domain/rating.ts`.
 - **Parent owns the account**; each athlete is a profile under the family. Athlete logins at 13+
   arrive in v1.1 as `family_member` rows with role `athlete`.
-- Coaches are typed names (`coach` table), not accounts, in v1.
+- Coaches are typed names (`coach` table). **Coach accounts (v1.2, Dec 20)**: the family invites a
+  coach (Settings → Coaches → Invite shares a 12-character code and a `gymtrax://invite/CODE`
+  link); the coach signs in, accepts, and `coach.user_id` links their account. Linked coaches read
+  their athletes' profile, coaches, schedule and full reports, and rate on their own phone with
+  `rpc('coach_rate_practice')`: they start a report or add to one, set only their own colors
+  (the overall color if no other coach gave it, events no other coach rated), for practices from
+  the last 3 days, past the family's 24-hour edit lock. Parents see everything coaches write.
 - Collect birth year only (no full date of birth), no photos, no injury detail. "Injured" is a
   sentiment value only.
 - No locked "premium" tabs in v1 UI (App Review risk).
@@ -51,6 +57,9 @@ Rules enforced in the database, not the app:
   Signed-out users see nothing. Helpers: `private.is_family_member`, `private.can_manage_family`.
 - Families are created only through `rpc('create_family')` (idempotent, returns the family id).
   Clients can't insert `family` or `family_member` rows.
+- `coach.user_id` is set only by `rpc('accept_coach_invite')` and cleared by `rpc('unlink_coach')`;
+  clients have column grants for `display_name` and `active` only. Linked-coach reads go through
+  `private.is_linked_coach(athlete_id)`; coaches never write tables directly.
 - A `final` entry needs participation, and unless absent, an overall color or at least one event
   color (checked at commit by a deferred constraint trigger, so an entry and its events save in
   one transaction; tests force it with `set constraints all immediate`). A submitted overall
@@ -81,10 +90,15 @@ When the schema changes: add a new migration (never edit an applied one), update
 - These modules need a development build (`eas build --profile development`), not Expo Go.
 - Bundle ID: `com.appmaxxing.gymtrax` (iOS and Android). Public build env lives in `eas.json`.
 
-## Onboarding (build step 4)
+## Onboarding (build step 4) and the two views
 
-- After sign-in, `FamilyProvider` (`src/state/family.tsx`) calls `create_family()` and loads the
-  family's athletes. The root layout routes to `src/app/onboarding/` while there are none.
+- After sign-in, `FamilyProvider` (`src/state/family.tsx`) loads the user's family (if any), its
+  athletes, and the athletes they coach. It no longer creates a family by itself: a new account
+  sees `src/app/welcome.tsx` (parent: `startFamily()` then onboarding; coach: enter an invite code
+  at `coach/join`). The root layout routes to `src/app/onboarding/` while a family has no athletes.
+- Two views, chosen in the account menu when an account has both: `family` (Home, log, settings)
+  and `coach` (`src/app/coach/`: linked athletes, `coach/rate/[athleteId]`). `effectiveView()`
+  falls back to whichever the account has. Coach rating rules: `src/domain/coach-rating.ts`.
 - Three screens (athlete, coaches, schedule) fill a draft (`src/features/onboarding/draft.tsx`);
   Finish saves it all with `rpc('create_athlete_profile')`, one transaction, RLS applies.
 - Times are minutes since midnight in the app (`src/domain/schedule.ts`), `HH:MM` in Postgres,
@@ -102,6 +116,17 @@ When the schema changes: add a new migration (never edit an applied one), update
   `entry/[id]/edit` the edit modal while the entry is editable (draft, or 24 h after submit).
 - One form for both: `src/features/entry/entry-form.tsx`; rules in `src/domain/entry.ts`,
   list filters in `src/domain/history.ts`, queries in `src/data/entries.ts`.
+
+## Notifications
+
+- `expo-notifications` (native: needs a build). Phones register an Expo push token
+  (`rpc('register_push_token')`, `src/lib/notifications.ts`) once permission is granted from the
+  card on Home; sign-out removes the token.
+- The database queues one row per family member in `private.notification` when a coach sends
+  colors (not to that coach) or the family first submits a report; a trigger posts it to Expo's
+  push service with `pg_net` after commit. The test runner stubs `net.http_post` and records
+  requests in `net.test_requests`. Notification data carries `entryId`; tapping opens the report,
+  and the phone that saved a report doesn't show its own alert while open.
 
 ## Layout on devices (iPhone Duo from the start)
 

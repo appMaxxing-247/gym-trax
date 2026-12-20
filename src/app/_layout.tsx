@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, colors, readable } from '@/components/form';
 import { signOut } from '@/lib/auth';
+import { useOpenTappedReport } from '@/lib/notifications';
 import { useSession } from '@/lib/use-session';
 import { FamilyProvider, useFamily } from '@/state/family';
 
@@ -20,27 +21,46 @@ export default function RootLayout() {
 
 function RootStack({ signedIn }: { signedIn: boolean }) {
   const family = useFamily();
+  const ready = signedIn && family.status === 'ready';
+  useOpenTappedReport(ready && (family.athletes.length > 0 || family.coached.length > 0));
   if (signedIn && family.status === 'loading') return null;
   if (signedIn && family.status === 'error') {
     return <LoadError message={family.error} onRetry={family.retry} />;
   }
 
+  const hasFamily = family.familyId !== null;
   const onboarded = family.athletes.length > 0;
+  const isCoach = family.coached.length > 0;
+  const familyApp = signedIn && family.view === 'family' && onboarded;
+  const coachApp = signedIn && family.view === 'coach' && isCoach;
   return (
     <Stack screenOptions={{ headerTitleAlign: 'center' }}>
-      <Stack.Protected guard={signedIn && onboarded}>
+      <Stack.Protected guard={familyApp}>
         <Stack.Screen name="index" />
         <Stack.Screen name="settings" options={{ title: 'Settings', headerBackTitle: 'Back' }} />
         <Stack.Screen name="entry/new" options={{ presentation: 'modal' }} />
-        <Stack.Screen name="entry/[id]/index" options={{ title: 'Practice', headerBackTitle: 'Back' }} />
         <Stack.Screen name="entry/[id]/edit" options={{ presentation: 'modal' }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !onboarded}>
+      <Stack.Protected guard={coachApp}>
+        <Stack.Screen name="coach/index" />
+        <Stack.Screen name="coach/rate/[athleteId]" options={{ presentation: 'modal' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={familyApp || coachApp}>
+        <Stack.Screen name="entry/[id]/index" options={{ title: 'Practice', headerBackTitle: 'Back' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && family.view === 'family' && hasFamily && !onboarded}>
         <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !hasFamily && !isCoach}>
+        <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn}>
+        <Stack.Screen name="coach/join" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       </Stack.Protected>
+      <Stack.Screen name="invite/[code]" options={{ title: 'Invite' }} />
     </Stack>
   );
 }

@@ -15,12 +15,13 @@ import { formatTime, weekdayLabel, type Weekday } from '@/domain/schedule';
 import { formatPracticeDate, slotLabel, timedSlots, type Slot } from '@/features/entry/format';
 import { signOut } from '@/lib/auth';
 import { errorMessage } from '@/lib/errors';
+import { usePushNotifications } from '@/lib/notifications';
 import { useFamily } from '@/state/family';
 
 type Data = { slots: Slot[]; entries: Entry[]; coaches: Coach[] };
 
 export default function Home() {
-  const { athletes } = useFamily();
+  const { athletes, coached, setView } = useFamily();
   const athlete = athletes[0];
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export default function Home() {
   const [now, setNow] = useState(() => new Date());
   const [filter, setFilter] = useState<ColorFilter>('all');
   const [order, setOrder] = useState<SortOrder>('newest');
+  const push = usePushNotifications();
 
   const load = useCallback(async () => {
     if (!athlete) return;
@@ -74,7 +76,15 @@ export default function Home() {
       <Stack.Toolbar placement="left">
         <Stack.Toolbar.Menu icon={sf('person.crop.circle')} accessibilityLabel="Account">
           <Stack.Toolbar.MenuAction icon={sf('slider.horizontal.3')} onPress={() => router.push('/settings')}>
-            Rating settings
+            Settings and coaches
+          </Stack.Toolbar.MenuAction>
+          {coached.length > 0 ? (
+            <Stack.Toolbar.MenuAction icon={sf('figure.gymnastics')} onPress={() => setView('coach')}>
+              Switch to coaching
+            </Stack.Toolbar.MenuAction>
+          ) : null}
+          <Stack.Toolbar.MenuAction icon={sf('person.badge.plus')} onPress={() => router.push('/coach/join')}>
+            I coach too: enter an invite code
           </Stack.Toolbar.MenuAction>
           <Stack.Toolbar.MenuAction icon={sf('rectangle.portrait.and.arrow.right')} destructive onPress={() => signOut()}>
             Sign out
@@ -96,6 +106,16 @@ export default function Home() {
         {!data && !error ? <ActivityIndicator style={styles.loading} /> : null}
 
         {data && <PracticeCard slots={data.slots} entries={data.entries} now={now} />}
+
+        {push.status === 'undetermined' && (
+          <View style={styles.notify}>
+            <Text style={styles.notifyTitle}>Know when colors arrive</Text>
+            <Text style={styles.muted}>
+              Get a notification when a coach sends colors or a practice report is submitted.
+            </Text>
+            <Button title="Turn on notifications" variant="secondary" onPress={() => push.enable().catch(() => {})} />
+          </View>
+        )}
 
         {data && data.entries.length > 0 && counts && (
           <View style={styles.filters}>
@@ -270,6 +290,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.white },
   content: { ...readable, padding: 20, gap: 12 },
   loading: { marginTop: 40 },
+  notify: { gap: 8, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 8 },
+  notifyTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
   card: { gap: 10, padding: 16, borderRadius: 14, backgroundColor: colors.surface, marginBottom: 8 },
   cardTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
   done: { fontSize: 16, color: '#2E9E4F', fontWeight: '600' },

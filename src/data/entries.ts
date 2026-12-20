@@ -1,4 +1,5 @@
 import type { Enums, Tables } from '@/lib/database.types';
+import { markSavedHere } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import { eventsToSave, type EntryDraft } from '@/domain/entry';
 
@@ -92,6 +93,7 @@ export async function saveEntry({ id, familyId, athleteId, practiceDate, slotId,
     p_events: eventsToSave(draft),
   });
   if (error) throw error;
+  markSavedHere(id);
 }
 
 /** Back into form state, for editing. */

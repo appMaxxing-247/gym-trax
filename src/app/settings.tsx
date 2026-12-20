@@ -3,6 +3,7 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Chips, ErrorText, Field, FormScreen, Intro, colors } from '@/components/form';
 import { RatingDot } from '@/components/rating';
+import { CoachList } from '@/features/coaches/coach-list';
 import { ratingSettings, updateAthleteSettings, type AthleteSettings } from '@/data/athletes';
 import { loadEventTypes, type EventType } from '@/data/entries';
 import { RATINGS } from '@/domain/rating';
@@ -52,8 +53,8 @@ export default function Settings() {
 
   return (
     <FormScreen>
-      <Intro title={`${athlete.first_name}'s ratings`}>
-        Choose what {athlete.first_name}&apos;s coaches rate. These settings shape the practice sheet.
+      <Intro title={`${athlete.first_name}'s settings`}>
+        Choose what {athlete.first_name}&apos;s coaches rate, and invite coaches to rate on their own phones.
       </Intro>
       {error ? <ErrorText>{error}</ErrorText> : null}
 
@@ -105,6 +106,8 @@ export default function Settings() {
           ))}
         </View>
       </Field>
+
+      <CoachList athlete={athlete} />
     </FormScreen>
   );
 }
